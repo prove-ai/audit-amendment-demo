@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELAY – amendment map</title>
+<style>
+:root{--ink:#1c2330;--mut:#667085;--line:#dfe3ea;--bg:#f6f7f9;--card:#fff;--acc:#f5921b;--sel:#fff7ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+header{background:#1c2330;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header b{letter-spacing:.14em}header a{color:#aab2c0;font-size:12px}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 50px}
+h1{font-size:17px;margin:0 0 4px}
+h2{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px;max-width:820px}
+.key{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;color:var(--mut);font-size:12px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--mut);white-space:nowrap;background:#fff}
+.tag.edc{border-color:var(--acc);color:#9a5a05}
+.tag.have{background:#1c2330;border-color:#1c2330;color:#fff}
+.tag.gap{border-style:dashed;color:var(--ink);border-color:var(--ink)}
+.filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;padding:4px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+button.on{background:#1c2330;border-color:#1c2330;color:#fff}
+.grid{display:grid;grid-template-columns:230px repeat(3,1fr);border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden;margin-bottom:16px}
+.grid>div{padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.grid>div:nth-child(4n){border-right:0}
+.hd{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;background:var(--bg)}
+.phase{grid-column:1/-1;background:var(--bg);font-weight:600;border-right:0!important}
+.phase small{font-weight:400;color:var(--mut);margin-left:8px}
+.step b{display:block}.step .n{color:var(--mut);margin-right:6px;font-weight:400}
+.step .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.cell.fill{background:#fff}.cell.fill.hl{background:var(--sel)}
+.cell small{display:block;color:var(--mut);margin-top:3px}
+.dim{opacity:.28}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.note{color:var(--mut);font-size:12px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.grid>div{border-right:0}.hd{display:none}.cell:not(.fill){display:none}
+  .cell.fill::before{content:attr(data-lane);display:block;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>RELAY</b><span><a href="schema.html">Feature schema</a> &nbsp; <a href="flow.html">Flow chart</a> &nbsp; <a href="index.html">CRO rollout sketch</a></span></header>
+<main>
+<h1>What happens when a protocol is amended</h1>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+
+<div class="two">
+  <div class="card"><h2>Who uses which part of the EDC</h2>
+    <table><tr><th>Part of the EDC</th><th>Who</th><th>What they do there</th></tr>
+      <tr><td><b>Studio</b></td><td>Sponsor data management, or the CRO if the build is outsourced</td><td>Design forms, visits, schedule and rules; create the new casebook version</td></tr>
+      <tr><td><b>EDC Tools</b></td><td>Lead data manager at the sponsor or CRO</td><td>Deploy versions, assign a version to each site, run amendments, manage sites and users</td></tr>
+      <tr><td><b>Data Entry</b></td><td>Site coordinator and investigator</td><td>Enter visit data, answer queries, sign casebooks</td></tr>
+      <tr><td><b>Review</b></td><td>CRO monitors and data managers</td><td>Verify data against source, raise and close queries</td></tr>
+    </table>
+    <p class="note">It is one system and one study, owned by the sponsor. Each organisation logs into the same place with a different role and sees a different part. The site never sees the design; the designer never enters patient data.</p></div>
+  <div class="card"><h2>What is instant and what waits</h2>
+    <table><tr><th>Instant</th><th>Waits</th></tr>
+      <tr><td><ul><li>Saving data at the site</li><li>Edit checks and the queries they open</li><li>The audit trail entry for every change</li><li>A site moving to the new version once its amendment job finishes</li><li>Review and signature status</li></ul></td>
+      <td><ul><li>Ethics approval: weeks, a different date for every site</li><li>Health authority review: weeks to months</li><li>Build and testing: days to weeks</li><li>Sending documents and training sites: days</li><li>Re-consent: at each participant's next visit</li><li>Other systems (randomisation, lab, diaries): often their own change and their own schedule</li></ul></td></tr>
+    </table>
+    <p class="note">So the EDC itself is live, but an amendment reaches it through steps that are not. Most of the delay and the manual work sit in the hand-offs between the waiting steps and the live system.</p></div>
+</div>
+
+<div class="card"><h2>Where RELAY can come in</h2>
+  <table><tr><th>Hand-off</th><th>What is manual today</th><th>What RELAY does or would do</th><th>Where it stands</th></tr>
+    <tr><td><b>Protocol to build</b><br><span class="note">steps 2, 5, 6</span></td><td>Someone reads the amended protocol and works out what changes in the casebook</td><td>Reads the protocol, proposes the change with its source and tests, records who accepted it.</td><td>In the live demo. The assistant is scripted.</td></tr>
+    <tr><td><b>Ethics approval to deploy</b><br><span class="note">steps 4, 9</span></td><td>The approval date sits in one system and the site's version in another; a person connects them</td><td>One record per site that holds both and will not let a site move early.</td><td>In the live demo and in the local sketch.</td></tr>
+    <tr><td><b>Deploy to site work</b><br><span class="note">steps 9, 11, 12, 13</span></td><td>The coordinator works out which participants, visits and forms are affected</td><td>Makes the list from the change itself, per participant</td><td>Partly in the live demo: readiness tasks and a plan per participant. Consent, queries and re-signature are not tracked per participant there.</td></tr>
+    <tr><td><b>Site work to sign-off</b><br><span class="note">steps 14, 15</span></td><td>A manager assembles reports to decide whether a site is finished</td><td>Expected against done, exceptions first, each line opening its evidence</td><td>Local sketch only. The live demo stops at the site's acknowledgement.</td></tr>
+    <tr><td><b>EDC to other systems</b><br><span class="note">step 10</span></td><td>Each vendor is told separately; nothing confirms they all changed</td><td>Nothing yet. A checklist of systems with an owner and a confirmation would be the simplest start.</td><td>Not built anywhere.</td></tr>
+  </table></div>
+
+<p class="note">Sources. Checked against Veeva's help site: EDC Tools has a Casebook Versions area for assigning versions to sites and running amendments, with an amendment history, and amendments are either prospective (going forward) or retrospective (also applied to data already entered). Checked against Veeva's product material: Site Connect exchanges protocols and document packages with sites and files them in the trial master file. Everything else is the general process for a clinical trial amendment, and the exact order varies by sponsor and country. Not affiliated with Veeva.</p>
+</main>
+<script>
+// lanes: s sponsor, c CRO, t site. Each step: [name, timing, edc?, relay: 'have'|'gap'|'', {lane:[text, system]}]
+const P=[
+ ['Decide the change','Sponsor leads',[
+  ['Write and approve the amendment','waits',0,'',{s:['Clinical, medical and regulatory teams agree the new protocol version','Document system']}],
+  ['Work out what it affects','waits',0,'have',{s:['Lists what must change: data capture, consent form, randomisation, lab, monitoring plan, budget','Mostly spreadsheets and meetings'],c:['Adds the effort, timeline and site impact','']}]]],
+ ['Outside approvals','Run alongside the build',[
+  ['Health authority submission','waits',0,'',{s:['Submits the amendment where the country requires it','Regulatory system'],c:['Often prepares and tracks the submissions','']}],
+  ['Ethics committee approval','waits',0,'have',{c:['Submits for sites using a central committee; tracks every site\'s date','Trial management system'],t:['Submits to its own committee, with the new consent form','Site files']}]]],
+ ['Build the EDC change','Sponsor, or CRO if outsourced',[
+  ['Design the new casebook version','waits',1,'have',{s:['Changes forms, visits, schedule and rules','EDC: Studio'],c:['Does this instead when the sponsor outsources the build','EDC: Studio']}],
+  ['Test it','waits',1,'have',{s:['Runs test participants through the new version; signs the test record','EDC: test environment'],c:['Usually writes and runs the test scripts','']}],
+  ['Approve and deploy to production','instant',1,'have',{s:['Signs off. The new version now exists, but no site is on it yet','EDC: EDC Tools']}]]],
+ ['Roll out to sites','CRO leads',[
+  ['Send the amendment and train the sites','waits',0,'',{c:['Sends protocol, consent form and guidance; tracks training','Site Connect, trial master file'],t:['Receives, files and completes the training','Site Connect, site files']}],
+  ['Move each site to the new version','instant',1,'have',{c:['Once that site has ethics approval: sets its version and runs the amendment, going forward only or also onto data already entered','EDC: EDC Tools']}],
+  ['Update the connected systems','waits',0,'gap',{s:['Owns the vendors for randomisation, lab and patient diaries','Each vendor\'s system'],c:['Updates the visit schedule used for monitoring and site payments','Trial management system']}]]],
+ ['Site catches up','Site does the work',[
+  ['Re-consent participants','waits',0,'gap',{t:['Each participant signs the new consent form before any new procedure','Consent system or paper']}],
+  ['Capture data on the new version','instant',1,'gap',{t:['New visits use the new forms. Every save runs the checks and opens queries at once','EDC: Data Entry']}],
+  ['Clear what the change left open','waits',1,'gap',{t:['Completes open visits, answers new queries on old data; the investigator re-signs changed forms','EDC: Data Entry']}]]],
+ ['Review and close','CRO, then sponsor',[
+  ['Verify and review','waits',1,'have',{c:['Monitors re-check changed data against source; data managers close queries','EDC: Review']}],
+  ['Confirm every site and file the evidence','waits',0,'have',{c:['Confirms each site is on the new version and finished; signs off','Trial master file'],s:['Accepts the close-out; holds the record for inspection','Trial master file']}]]]
+];
+const LN={s:'Sponsor',c:'CRO',t:'Site'}, F=[['all','Everything'],['edc','EDC steps'],['have','RELAY has it'],['gap','Gaps'],['instant','Instant steps']];
+let f='all';
+function draw(){
+  document.getElementById('filters').innerHTML=F.map(x=>`<button class="${f===x[0]?'on':''}" onclick="f='${x[0]}';draw()">${x[1]}</button>`).join('');
+  let n=0,h=`<div class="hd">Step</div>${Object.values(LN).map(l=>`<div class="hd">${l}</div>`).join('')}`;
+  P.forEach(p=>{h+=`<div class="phase">${p[0]}<small>${p[1]}</small></div>`;
+    p[2].forEach(s=>{n++;const hit=f==='all'||(f==='edc'&&s[2])||(f==='have'&&s[3]==='have')||(f==='gap'&&s[3]==='gap')||(f==='instant'&&s[1]==='instant'),d=hit?'':' dim';
+      h+=`<div class="step${d}"><b><span class="n">${n}</span>${s[0]}</b><div class="tags"><span class="tag">${s[1]}</span>${s[2]?'<span class="tag edc">EDC</span>':''}${s[3]==='have'?'<span class="tag have">RELAY has it</span>':s[3]==='gap'?'<span class="tag gap">Gap</span>':''}</div></div>`;
+      for(const k in LN){const c=s[4][k];h+=c?`<div class="cell fill${hit&&f!=='all'?' hl':''}${d}" data-lane="${LN[k]}">${c[0]}${c[1]?`<small>${c[1]}</small>`:''}</div>`:`<div class="cell${d}"></div>`}})});
+  document.getElementById('grid').innerHTML=h;
+}
+draw();
+</script>
+</body>
+</html>

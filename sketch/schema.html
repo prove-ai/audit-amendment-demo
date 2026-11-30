@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELAY – feature schema</title>
+<style>
+:root{--ink:#1c2330;--mut:#667085;--line:#dfe3ea;--bg:#f6f7f9;--card:#fff;--acc:#f5921b;--sel:#fff7ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+header{background:#1c2330;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header b{letter-spacing:.14em}header a{color:#aab2c0;font-size:12px;margin-left:14px}
+main{max-width:1320px;margin:0 auto;padding:18px 20px 50px}
+h1{font-size:17px;margin:0 0 4px}
+h2{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 12px;max-width:860px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar span{color:var(--mut);font-size:12px;margin:0 4px 0 10px}.bar span:first-child{margin-left:0}
+button{font:inherit;padding:4px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+button.on{background:#1c2330;border-color:#1c2330;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
+.card.pad{padding:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.scroll{overflow-x:auto}
+svg.map{display:block;width:100%;min-width:700px;height:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.lane{font-size:11px;font-weight:600;fill:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.nm{font-size:12.5px;font-weight:600}.fid{font-size:11px;fill:var(--mut)}.kd{font-size:11px;fill:var(--mut)}
+.bdg{font-size:10px;font-weight:600;fill:#fff}
+g.n{cursor:pointer}g.n.dim,path.e.dim{opacity:.16}
+path.e{fill:none;stroke:#98a2b3;stroke-width:1.2}path.e.on{stroke:#1c2330;stroke-width:2}
+#panel{position:sticky;top:12px;padding:14px}
+#panel h3{font-size:15px;margin:0 0 2px}
+#panel dl{margin:10px 0 0}#panel dt{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:10px}#panel dd{margin:2px 0 0}
+a.ext{color:var(--ink);font-weight:600}
+a[data-go]{color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:#98a2b3;text-underline-offset:2px}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px;color:var(--mut);font-size:12px;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--mut);white-space:nowrap;background:#fff;margin:1px 3px 1px 0}
+.tag.live{background:#1c2330;border-color:#1c2330;color:#fff}
+.tag.sketch{border-color:var(--acc);color:#9a5a05}
+.tag.none{border-style:dashed;border-color:var(--ink);color:var(--ink)}
+.note{color:var(--mut);font-size:12px}
+ul{margin:0;padding-left:18px}li{margin:4px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.two,.wrap{grid-template-columns:1fr}#panel{position:static}}
+</style>
+</head>
+<body>
+<header><b>RELAY</b><span><a href="flow.html">Flow chart</a><a href="index.html">CRO rollout sketch</a><a href="map.html">Full amendment map</a></span></header>
+<main>
+<div class="wrap">
+  <div class="card scroll"><svg class="map" id="map" viewBox="0 0 780 1660" role="img" aria-label="Map of RELAY features across sponsor, CRO and site"></svg></div>
+  <div class="card" id="panel"></div>
+</div>
+
+<div class="two">
+<div class="card pad"><h2>The people</h2><table id="people"></table></div>
+<div class="card pad"><h2>Where the chain is weak</h2><ul>
+<li><b>The close-out has no record.</b> The <a data-go="F16">list of leftover work</a>, the <a data-go="F17">CRO’s review</a> and the <a data-go="F18">CRO’s sign-off</a> exist only in the local sketch and have no AI Record entries.</li>
+<li><b>The record stops at the site.</b> The <a data-go="F20">inspection packet</a> ends at the site's signature, so the CRO's decision to close a site is not in it.</li>
+<li><b>Inputs are typed or made up.</b> Approval dates, consent status and participant data would have to be read from the systems that hold them.</li>
+<li><b>Catch-up is per site, not per participant.</b> The live demo has one re-consent task per site (in the <a data-go="F10">to-do list</a>); the <a data-go="F16">per-participant list</a> is sketch only.</li>
+<li><b>The assistant is scripted.</b> <a data-go="F2">Finding what changed</a>, <a data-go="F3">the build options</a>, <a data-go="F4">the changes</a>, <a data-go="F10">the to-do lists</a> and <a data-go="F21">the assistant’s answers</a> show what a model would produce; no model runs.</li>
+<li><b>Other systems are not covered.</b> <a data-go="F19">Updating other systems</a> is not built.</li>
+</ul></div>
+</div>
+<p class="note">Status is taken from the code of the live demo and the local sketch on 23 November 2026. All data in both is simulated. Not affiliated with Veeva.</p>
+</main>
+<script>
+// k: kind of step. st: live (live demo), sketch (local sketch only), none (not built). rec: AI Record entry id or ''.
+const PH={A:['Build','sponsor side: from the amended protocol to a signed casebook version'],B:['Rollout','CRO side: getting each site onto the new version'],C:['Site work','site side: applying the change to people already in the trial'],D:['Close-out','CRO side: deciding each site is finished'],E:['Across every step','']};
+const F=[
+ {id:'F1',p:'A',n:'Amended protocol is filed',k:'Person',who:'Sponsor data manager',in:'The amended protocol PDF. This is where everything starts.',from:[],out:'Protocol with page references',to:['F2','F12','F21'],rec:'',st:'live'},
+ {id:'F2',p:'A',n:'Find what changed',k:'AI draft',who:'Reviewed by sponsor data manager',in:'Protocol, casebook version 1',from:['F1'],out:'List of what differs, with pages and one flagged conflict',to:['F3'],rec:'AI-01',st:'live'},
+ {id:'F3',p:'A',n:'Ways to build the change',k:'AI draft',who:'Sponsor data manager chooses one',in:'The differences, counts from study data',from:['F2'],out:'Options A to D, comparison and a recommendation',to:['F4'],rec:'AI-02',st:'live'},
+ {id:'F4',p:'A',n:'The changes, one by one',k:'AI draft',who:'Sponsor data manager accepts or rejects each',in:'The chosen option',from:['F3','F22'],out:'Each change with its source page, tests and doubt',to:['F5','F6','F10'],rec:'AI-03',st:'live'},
+ {id:'F5',p:'A',n:'Confirm nothing else moved',k:'Fixed rule',who:'Covered by the sponsor signature',in:'Casebook versions 1 and 2',from:['F4'],out:'Areas compared with no difference',to:['F7'],rec:'AI-04',st:'live'},
+ {id:'F6',p:'A',n:'Check the forms for errors',k:'Fixed rule',who:'Covered by the sponsor signature',in:'The accepted changes',from:['F4'],out:'Checks passed, warnings, failures',to:['F7'],rec:'AI-05',st:'live'},
+ {id:'F7',p:'A',n:'Sponsor signs the version',k:'Person',who:'Sponsor data manager',in:'Every change decided, validation with no failure',from:['F5','F6'],out:'Signed casebook version 2 and a change report',to:['F8','F11','F12','F19'],rec:'',st:'live'},
+ {id:'F8',p:'B',n:'Work out who is affected',k:'Fixed rule',who:'For the CRO study manager',in:'Signed version, each participant’s study day and subgroup',from:['F7'],out:'Affected participants per site',to:['F10','F13','F16'],rec:'AI-06',st:'live'},
+ {id:'F9',p:'B',n:'Hold sites until approved',k:'Fixed rule',who:'Date entered by the CRA',in:'Ethics approval date per site',from:[],out:'Sites that may move, sites held on version 1',to:['F11'],rec:'AI-07',st:'live'},
+ {id:'F10',p:'B',n:'To-do list for each site',k:'AI draft',who:'For coordinator, investigator and lab',in:'Accepted changes, site impact',from:['F4','F8'],out:'Tasks per site, each naming the change behind it',to:['F14'],rec:'AI-08',st:'live'},
+ {id:'F11',p:'B',n:'Move site to new version',k:'Person',who:'CRO study manager',in:'Signed version, approval on record',from:['F7','F9'],out:'Site on version 2',to:['F13','F16'],rec:'',st:'live'},
+ {id:'F12',p:'C',n:'Site gets the documents',k:'Person',who:'Site coordinator',in:'Protocol, change report, consent form, training, approval letter',from:['F1','F7'],out:'Each document opened, logged',to:['F15'],rec:'',st:'live'},
+ {id:'F13',p:'C',n:'Dates for each participant',k:'Fixed rule',who:'Site coordinator confirms each plan',in:'Dose dates, the protocol’s sampling hours',from:['F8','F11'],out:'Dated plan per participant, weekend and consent flags',to:['F15'],rec:'AI-09',st:'live'},
+ {id:'F14',p:'C',n:'Site does the to-do list',k:'Person',who:'Coordinator, investigator, lab',in:'The readiness tasks',from:['F10'],out:'Each task done, with a document reference or note',to:['F15'],rec:'',st:'live'},
+ {id:'F15',p:'C',n:'Site signs it is ready',k:'Person',who:'Site manager or investigator',in:'Documents read, tasks done, plans confirmed',from:['F12','F13','F14'],out:'Signed acknowledgement',to:['F17'],rec:'',st:'live'},
+ {id:'F16',p:'D',n:'List of leftover work',k:'Fixed rule',who:'Worked by the site',in:'Site on version 2, affected participants',from:['F8','F11'],out:'Expected items against done: re-consent, open visits, queries, re-signatures',to:['F17'],rec:'',st:'sketch'},
+ {id:'F17',p:'D',n:'CRO reviews the site',k:'Person',who:'CRO study manager',in:'Catch-up list, site acknowledgement',from:['F15','F16'],out:'Each exception accepted with a reason, or sent back',to:['F18'],rec:'',st:'sketch'},
+ {id:'F18',p:'D',n:'CRO signs the site off',k:'Person',who:'CRO study manager',in:'No exception left open',from:['F17'],out:'Signature that keeps what was on screen',to:['F20'],rec:'',st:'sketch'},
+ {id:'F19',p:'D',n:'Other systems updated',k:'Person',who:'Each system’s owner',in:'The new version',from:['F7'],out:'Confirmation that randomisation, diaries and lab feeds changed',to:['F20'],rec:'',st:'none'},
+ {id:'F20',p:'E',n:'Audit trail and inspection packet',k:'Fixed rule',who:'For QA, inspector and sponsor oversight',in:'Every action above, as it happens',from:[],out:'One trail marked Person, AI or Fixed rule; an export',to:[],rec:'',st:'live'},
+ {id:'F21',p:'E',n:'Ask the assistant',k:'AI draft',who:'Any sponsor or site user',in:'A typed question, the protocol',from:['F1'],out:'An answer with its page. Advice only.',to:[],rec:'AI-10',st:'live'},
+ {id:'F22',p:'E',n:'Reject and ask for a change',k:'Person',who:'Any role',in:'A proposal that does not work, and why',from:[],out:'A request back to the sponsor',to:['F4'],rec:'',st:'live'},
+ {id:'F23',p:'E',n:'AI Record',k:'Fixed rule',who:'For every reviewer',in:'Each automated step: source, account, checks, doubts, reviewer',from:['F2','F3','F4','F5','F6','F8','F9','F10','F13','F21'],out:'Ten entries, each AI draft or Calculated',to:['F20'],rec:'',st:'live'}
+];
+const ST={live:'Live demo',sketch:'Sketch only',none:'Not built'};
+const PEOPLE=[['Sponsor data manager','Reviews the drafts, signs the casebook version',['F1','F2','F3','F4','F5','F6','F7']],['CRO study manager','Moves sites, reviews and closes them',['F8','F11','F17','F18']],['CRA','Enters the ethics approval date',['F9']],['Site coordinator','Reads, plans, does the tasks',['F12','F13','F14','F16']],['Investigator or site manager','Signs for the site',['F14','F15']],['QA and inspector','Reads the record afterwards',['F20','F23']]];
+let S={walk:null,sel:null,st:'all',rec:'all'};
+const by=id=>F.find(f=>f.id===id);
+const DESC={"F1": "The sponsor files the amended protocol in RELAY. Every later step traces back to this document.", "F2": "The assistant reads the amended protocol and compares it with the current casebook (the set of forms the sites fill in) to find what has to change.", "F3": "The assistant drafts several ways to build the change into the casebook, with pros and cons, and recommends one.", "F4": "For the chosen option, the assistant drafts each individual change to the forms, visits and rules. Nothing takes effect until the sponsor accepts it.", "F5": "An automatic comparison of the old and new set of forms that lists everything that stays the same, so the reviewer knows nothing else moved.", "F6": "Before anyone signs, the new set of forms is checked automatically for mistakes. “Validation” is the name for this check.", "F7": "A named sponsor user signs the new casebook version. Only after this can the CRO give it to sites.", "F8": "An automatic count of which sites and which participants the change touches.", "F9": "A site cannot move to the new version until its ethics committee approval is recorded. RELAY blocks it otherwise.", "F10": "The assistant drafts what each site must do before using the new version, such as re-consent, staff briefing and sample kits.", "F11": "The CRO switches a site to the new casebook version. From then on that site enters data on the new forms.", "F12": "The site’s inbox for this amendment. The sponsor and CRO put the documents there; the site opens them, and each opening is logged. “Document Exchange” is what this screen is called in Site Connect.", "F13": "For each participant already in the trial, the dates of their new samples are calculated from their dose date.", "F14": "The site does each readiness task and attaches proof. A task cannot close without it.", "F15": "The site signs that it has read the documents, done the tasks and confirmed the plans.", "F16": "A list, per participant, of the work the change left open at a site, and whether each item is done.", "F17": "The CRO compares what was expected with what was done. Anything left over is an exception to accept with a reason or send back to the site.", "F18": "The CRO signs that a site is finished. The signature keeps what was on screen when it was given.", "F19": "Other systems that depend on the casebook (randomisation, patient diaries, lab feeds) are confirmed as updated.", "F20": "Every action is written to one trail, marked as done by a person, the AI or a fixed rule. It can be exported for an inspection.", "F21": "Any user can ask the assistant a question about the amendment. Answers cite the protocol page and change nothing.", "F22": "Any role can reject a proposal, say why it does not work and what to try instead.", "F23": "One entry for every automated step: where it came from, what was done, how it was checked, what is uncertain and who reviewed it."};
+const AKA={"F1": "Protocol on file", "F2": "Protocol reading", "F3": "Schema options", "F4": "Schema changes", "F5": "What does not change", "F6": "Validation", "F7": "Sponsor signature", "F8": "Site impact", "F9": "Ethics approval gate", "F10": "Readiness tasks", "F11": "Move the site to version 2", "F12": "Document exchange", "F13": "Transition plan", "F14": "Tasks closed with proof", "F15": "Site acknowledgement", "F16": "Catch-up list per participant", "F17": "Close-out review", "F18": "CRO sign-off per site", "F19": "Connected systems updated", "F21": "Assistant questions", "F22": "Reject and change request"};
+const EX={"F1": "Protocol CTJ301UC201 Ver. 1.1, the full PDF.", "F2": "It finds 7 new blood samples (Days 2, 6, 10, 72, 76, 80, 90) for one group of participants only, and flags that two pages disagree about the Day 76 timing.", "F3": "Four options, A to D. For example: add each new sample as its own visit, or add rows to a form that already exists.", "F4": "One change adds the new visits. Another limits them to the right group of participants. Another adds a check that a 48 hour sample is taken within 1 hour of its time.", "F5": "Visits V0 to V9 are the same in both versions, so sites that take no new samples see no difference.", "F6": "Every new visit has a form to fill in. The new samples are asked only of the right participants. No data already entered is deleted.", "F7": "The sponsor data manager signs casebook version 2 with their password.", "F8": "It counts, site by site, the participants who still have new samples ahead of them.", "F9": "A site still waiting for its ethics committee stays on version 1 and cannot be selected.", "F10": "Re-consent the affected participants. Brief staff on the 7 new samples. Confirm sample kits. Update worksheets. Investigator reviews the new schedule.", "F11": "The CRO ticks the approved sites and makes version 2 active for them.", "F12": "The amended protocol, a report of what changes in the forms, the new consent form, training pages and the ethics approval letter.", "F13": "A participant dosed on a Monday gets a 48 hour sample on Wednesday. A sample that lands on a Saturday is moved to Friday when its window allows.", "F14": "The coordinator marks “staff briefed” as done and enters the training log reference.", "F15": "A checklist: approval on file, version 2 active, documents opened, tasks done, plans confirmed. Then an electronic signature.", "F16": "For each participant: re-consent signed, open visit moved to the new forms, new queries answered, investigator re-signed.", "F17": "A consent time looks wrong. The CRO accepts it with a typed reason or sends it back to the site.", "F18": "Signed over “10 items done, 1 exception accepted, 1 fixed by the site”.", "F19": "The randomisation system, patient diaries and lab data feeds.", "F20": "“Casebook version 2 set as active version” at a site, with who did it, when, and whether a person, the AI or a rule did it.", "F21": "“Does this participant need to re-consent?”, answered with the protocol page.", "F22": "A site says a weekend sample cannot be staffed. The request goes back to the sponsor.", "F23": "Entry AI-01: the protocol reading, the pages it used, how it was checked, the Day 76 doubt and who confirmed it."};
+const RULE={"F5": "Every visit, form, question and check in version 2 is compared with version 1. Anything not listed as a change is identical.", "F6": "The new casebook is built from the accepted changes only, then a fixed list of checks is run against it.", "F8": "A participant is affected when they are in the group that gives the new samples and have not yet passed the day of a new sample.", "F9": "No ethics approval date on the site’s record, no move.", "F13": "Sample date = the participant’s dose date + the protocol’s hours (48, 144, 240 or 480).", "F16": "Each affected participant gets the same set of items the moment their site moves to the new version.", "F20": "Every action is written down as it happens. Nothing is edited afterwards.", "F23": "One entry is kept per automated step and updated from what people actually did."};
+const KIND={'AI draft':'The assistant drafts it. A draft can be wrong, so nothing counts until a named person reviews it.','Fixed rule':'Calculated automatically by a fixed rule. No AI and no judgement: the same inputs always give the same answer, and you can redo it by hand.','Person':'A person does this. RELAY records who and when.'};
+const KLBL={'AI draft':'Assistant draft','Fixed rule':'Automatic calculation','Person':'Done by a person'};
+const LIVE='https://audit-amendment-demo.onrender.com/#';
+const SV='Sponsor view, styled as Veeva Studio',CV='CRO view, styled as Veeva EDC Tools',TV='Site view, styled as Veeva Site Connect';
+// where each step sits in RELAY: [view, page and tab, link]
+const WHERE={F1:[SV,'Protocol Ver. 1.1','sponsor/protocol'],F2:[SV,'RELAY page, tab 1 Schema Options','sponsor/assist/options'],F3:[SV,'RELAY page, tab 1 Schema Options','sponsor/assist/options'],
+ F4:[SV,'RELAY page, tab 2 Detailed Changes','sponsor/assist/changes'],F5:[SV,'Compare Versions','sponsor/compare'],F6:[SV,'RELAY page, tab 3 Validation & Approval','sponsor/assist/approve'],F7:[SV,'RELAY page, tab 3 Validation & Approval','sponsor/assist/approve'],
+ F8:[CV,'Sites','cro/rollout'],F9:[CV,'Sites, EC approval column','cro/rollout'],F10:[CV,'Sites, open a site, Tasks tab','cro/site/CN-101/tasks'],F11:[CV,'Sites','cro/rollout'],
+ F12:[TV,'Document Exchange, Documents tab','site/docs'],F13:[TV,'Transition Plan','site/plan'],F14:[TV,'Document Exchange, Document Actions tab','site/docs'],F15:[TV,'Amendment Changes','site/changes'],
+ F16:['Local sketch, not in the live RELAY','Site catch-up card','index.html'],F17:['Local sketch, not in the live RELAY','Review card','index.html'],F18:['Local sketch, not in the live RELAY','Review card, Sign off','index.html'],
+ F20:[SV+' (also in the CRO view)','Audit Trail','sponsor/audit'],F21:[SV+' (also in the site view)','Schedule','sponsor/schedule'],F22:[SV+' (also in the CRO view)','Change Requests','sponsor/feedback'],F23:[SV+' (also in the CRO and site views)','AI Record','sponsor/trust']};
+const TOUR=[["F1", "The sponsor files Protocol Ver. 1.1 for study CTJ301UC201. It adds blood samples to measure drug levels. Nothing else has happened yet."], ["F2", "The assistant reads the protocol and reports: 7 new blood samples, on Days 2, 6, 10, 72, 76, 80 and 90, only for participants in Mainland China who agreed to the extra sampling. It flags that two pages disagree on the Day 76 timing. The sponsor data manager checks the pages it cites."], ["F3", "The assistant offers four ways to add the 7 samples to the forms, A to D, with pros and cons, and recommends one. The data manager picks an option."], ["F4", "For that option the assistant drafts the individual changes: add the new visits, show them only to the sampling group, warn if a 48 hour sample is more than 1 hour off. The data manager accepts or rejects each one and decides the Day 76 timing."], ["F5", "RELAY compares the old and new forms and lists what is untouched: visits V0 to V9, the other 17 forms, the 46 existing checks. So the data manager only has to review the drafted changes, not the whole casebook."], ["F6", "RELAY builds version 2 from the accepted changes and runs its checks: every new visit has a form, only the sampling group is asked, no entered data is deleted. Nothing fails."], ["F7", "The data manager signs. Casebook version 2 now exists, but no site is using it yet."], ["F8", "RELAY counts who is affected. At site CN-101 (Peking University First Hospital), Participant A is 8 days into the study and in the sampling group. Days 2 and 6 have passed, so 5 samples are still ahead: Days 10, 72, 76, 80 and 90. A participant outside the group is not affected."], ["F9", "CN-101’s ethics committee has approved the amendment and the date is on its record, so CN-101 may move. A site still waiting is held on version 1; RELAY will not let the CRO select it."], ["F10", "The assistant drafts CN-101’s to-do list: re-consent Participant A and the others affected, brief staff on the new samples, confirm sample kits, update worksheets, investigator reviews the new schedule."], ["F11", "The CRO study manager makes version 2 active at CN-101. Its staff now see the new visits when they enter data."], ["F12", "CN-101 opens the documents in its inbox: the protocol, the report of what changes, the new consent form, the training pages and its approval letter. Each opening is logged."], ["F13", "RELAY works out Participant A’s dates. Dose date plus 240 hours gives the Day 10 sample, and so on for Days 72, 76, 80 and 90. It marks that A cannot be sampled until re-consented. The coordinator confirms the plan."], ["F14", "The coordinator re-consents Participant A, briefs the staff and closes each to-do item with proof, such as the training log reference."], ["F15", "The site manager goes through the checklist (approval on file, version 2 active, documents opened, tasks done, plans confirmed) and signs. CN-101 says it is ready."], ["F16", "Not in the live RELAY yet. RELAY would list what the change left open for each affected participant at CN-101: re-consent, the open visit moved to the new forms, new queries, investigator re-signature. Say 10 items."], ["F17", "Not in the live RELAY yet. The CRO sees 10 expected, 10 done, 2 exceptions. One is a consent time that looks wrong: sent back, and the site checks it against the paper form. The other is accepted with a typed reason."], ["F18", "Not in the live RELAY yet. The CRO signs CN-101 off. The signature keeps what was shown: “10 items done, 1 exception accepted, 1 fixed by the site”. The same happens for the other 26 sites."], ["F19", "Not built. Nobody confirms in RELAY that the randomisation system, patient diaries and lab feeds were updated for version 2."], ["F22", "At any point. CN-101 says a Saturday sample cannot be staffed. It rejects that part of the plan with its reason, and a change request goes back to the sponsor."], ["F21", "At any point. The coordinator asks “does Participant A need to re-consent?” and gets an answer with the protocol page. The answer changes nothing by itself."], ["F23", "All along, each automated step added an entry: AI-01 for the protocol reading, AI-06 for the count at CN-101, AI-09 for Participant A’s dates. Each shows its source, how it was checked, any doubt and who reviewed it."], ["F20", "Everything above sits in one trail. An inspector asking “was Participant A sampled before re-consent, or before CN-101’s approval?” reads the answer in date order. Today the trail ends at the site’s signature; the CRO’s close-out is missing."]];
+const SP=130,CR=390,SI=650;
+// position [x,y] and short name for the map; bars are [x,y,width]
+const POS={F1:[SP,90],F2:[SP,174],F3:[SP,258],F4:[SP,342],F5:[SP,426],F6:[SP,510],F7:[SP,594],F12:[SI,594],F8:[CR,678],F10:[CR,762],F14:[SI,762],F9:[CR,846],F11:[CR,930],F13:[SI,1014],F15:[SI,1098],F16:[SI,1182],F17:[CR,1266],F18:[CR,1350],F19:[CR,1434],
+  F23:[205,1540,350],F20:[575,1540,350],F21:[205,1610,350],F22:[575,1610,350]};
+const E=[['F1','F2',[[130,117],[130,147]]],['F2','F3',[[130,201],[130,231]]],['F3','F4',[[130,285],[130,315]]],['F4','F5',[[130,369],[130,399]]],
+ ['F4','F6',[[30,342],[14,342],[14,510],[30,510]]],['F5','F7',[[230,426],[248,426],[248,584],[230,584]]],['F6','F7',[[130,537],[130,567]]],
+ ['F1','F12',[[230,90],[650,90],[650,567]]],['F7','F12',[[230,604],[550,604]]],
+ ['F7','F8',[[130,621],[130,678],[290,678]]],['F7','F11',[[130,621],[130,930],[290,930]]],['F7','F19',[[130,621],[130,1434],[290,1434]]],
+ ['F8','F10',[[390,705],[390,735]]],['F8','F13',[[490,678],[530,678],[530,1014],[550,1014]]],['F8','F16',[[490,678],[530,678],[530,1176],[550,1176]]],
+ ['F4','F10',[[230,342],[270,342],[270,762],[290,762]]],['F9','F11',[[390,873],[390,903]]],['F10','F14',[[490,762],[550,762]]],
+ ['F11','F13',[[490,930],[650,930],[650,987]]],['F11','F16',[[340,957],[340,1192],[550,1192]]],
+ ['F12','F15',[[750,594],[766,594],[766,1090],[750,1090]]],['F14','F15',[[750,762],[766,762],[766,1090],[750,1090]]],['F13','F15',[[650,1041],[650,1071]]],
+ ['F15','F17',[[550,1098],[390,1098],[390,1239]]],['F16','F17',[[650,1209],[650,1266],[490,1266]]],['F17','F18',[[390,1293],[390,1323]]]];
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const near=(s,f)=>f.id===s.id||s.from.includes(f.id)||s.to.includes(f.id)||f.from.includes(s.id)||f.to.includes(s.id);
+function render(){
+  const wk=S.walk!=null, seen=wk?TOUR.slice(0,S.walk+1).map(t=>t[0]):[];
+  const s=wk?by(TOUR[S.walk][0]):S.sel&&by(S.sel), W=s&&WHERE[s.id];
+  let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#98a2b3"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2330"/></marker></defs>';
+  [['Sponsor',0],['CRO',260],['Site',520]].forEach(([n,x],i)=>{h+=`<rect x="${x}" y="0" width="260" height="38" fill="#f6f7f9"/>`+(i?`<line x1="${x}" y1="0" x2="${x}" y2="1478" stroke="#dfe3ea"/>`:'')+`<text class="lane" x="${x+14}" y="24">${n}</text>`;});
+  h+='<line x1="0" y1="38" x2="780" y2="38" stroke="#dfe3ea"/><rect x="0" y="1478" width="780" height="182" fill="#f6f7f9"/><line x1="0" y1="1478" x2="780" y2="1478" stroke="#dfe3ea"/><text class="lane" x="14" y="1500">Across every step</text>';
+  E.forEach(([a,c,p])=>{const on=wk?(c===s.id&&seen.includes(a)):s&&(a===s.id||c===s.id), dim=wk?!(seen.includes(a)&&seen.includes(c)):s?!on:false;
+    h+=`<path class="e ${on?'on':dim?'dim':''}" d="M${p.map(q=>q.join(' ')).join('L')}" marker-end="url(#${on?'ahd':'ah'})"/>`;});
+  F.forEach(f=>{const [x,y,bw]=POS[f.id], w=bw||200, dim=wk?!seen.includes(f.id):s?!near(s,f):false, sel=s&&s.id===f.id;
+    h+=`<g class="n ${dim?'dim':''}" data-id="${f.id}"><rect x="${x-w/2}" y="${y-27}" width="${w}" height="54" rx="6" fill="${sel?'#fff7ec':'#fff'}" stroke="${f.st==='sketch'?'#f5921b':'#1c2330'}" stroke-width="${sel?2.4:f.st==='sketch'?1.8:1.1}"${f.st==='none'?' stroke-dasharray="4 3"':''}/>
+      <text x="${x-w/2+12}" y="${y-4}"><tspan class="nm">${esc(f.n)}</tspan></text><text class="kd" x="${x-w/2+12}" y="${y+14}">${KLBL[f.k]}</text>`
+      +(f.rec?`<rect x="${x+w/2-48}" y="${y+3}" width="38" height="15" rx="7.5" fill="#1c2330"/><text class="bdg" x="${x+w/2-29}" y="${y+14}" text-anchor="middle">${f.rec}</text>`:'')+'</g>';});
+  document.getElementById('map').innerHTML=h;
+  const lk=a=>a.length?a.map(i=>`<a data-go="${i}">${by(i).n}</a>`).join('<br>'):'Nothing. It starts here or comes from outside RELAY.';
+  const lo=a=>a.length?a.map(i=>`<a data-go="${i}">${by(i).n}</a>`).join('<br>'):'Nothing further.';
+  document.getElementById('panel').innerHTML=wk?`<span class="note">Example · step ${S.walk+1} of ${TOUR.length}</span><h3>${s.n}</h3><span class="tag ${s.st}">${ST[s.st]}</span>
+    <p style="margin:10px 0 0">${TOUR[S.walk][1]}</p>
+    <p class="note" style="margin:10px 0 0">${KLBL[s.k]} · ${s.who}</p>
+    <p style="margin:14px 0 0;display:flex;gap:6px;flex-wrap:wrap"><button data-w="-1" ${S.walk?'':'disabled'}>Back</button><button data-w="1" class="on" ${S.walk<TOUR.length-1?'':'disabled'}>Next</button><button data-w="x">Leave the example</button></p>
+    <p style="margin:12px 0 0"><a data-go="${s.id}">Full details of this step</a></p>
+    <p class="note" style="margin:12px 0 0">One amendment, one site (CN-101), one participant (A). Participant A and the close-out numbers are made up for illustration.</p>`:s?`<span class="note">${PH[s.p][0]}</span><h3>${s.n}</h3>${AKA[s.id]?`<span class="note">Earlier called “${AKA[s.id]}”</span><br>`:''}<span class="tag ${s.st}">${ST[s.st]}</span>
+    <p style="margin:10px 0 0">${DESC[s.id]}</p>
+    <p style="margin:8px 0 0;padding:8px 10px;background:var(--bg);border-radius:4px"><span class="note">Example</span><br>${EX[s.id]}</p>
+    <dl><dt>Where it is in RELAY</dt><dd>${W?`${W[0]}<br>${W[1]}${AKA[s.id]&&s.st==='live'?'':''}<br><a class="ext" href="${s.st==='sketch'?W[2]:LIVE+W[2]}" target="_blank" rel="noopener">${s.st==='sketch'?'Open the sketch':'Open this screen in RELAY'}</a>`:'Nowhere yet. It is not built.'}</dd><dt>How it is done</dt><dd>${KIND[s.k]}${RULE[s.id]?`<br><span class="note">The rule</span><br>${RULE[s.id]}`:''}</dd><dt>What goes in</dt><dd>${s.in}</dd><dt>Comes from</dt><dd>${lk(s.from)}</dd><dt>Who</dt><dd>${s.who}</dd><dt>What comes out</dt><dd>${s.out}</dd><dt>Goes to</dt><dd>${lo(s.to)}</dd>
+    <dt>AI Record</dt><dd>${s.rec?`Entry ${s.rec}: source, plain account, checks, doubts and reviewer.`:s.id==='F23'?'This is the record itself.':s.k==='Person'||s.id==='F20'?'No entry needed. A person acts and it is written to the audit trail.':'<b>None.</b> This step is automated and has no entry yet.'}</dd></dl>
+    <p style="margin:14px 0 0"><button id="clr">Clear selection</button></p>`
+    :`<p style="margin:0 0 14px"><button data-w="0" class="on">Walk through an example</button><br><span class="note">One amendment followed through every box, step by step.</span></p><h2>Or explore</h2><p style="margin:0 0 8px"><a data-go="F1">Protocol on file</a>, top left: the sponsor files the amended protocol. Follow the lines down and across.</p><p class="note" style="margin:0">Click any box to see what goes in, who acts, what comes out and where it goes next. Connected boxes stay lit.</p>`;
+  document.getElementById('people').innerHTML='<tr><th>Who</th><th>What they do</th><th>Steps</th></tr>'+PEOPLE.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2].map(i=>`<a data-go="${i}">${by(i).n}</a>`).join('<br>')}</td></tr>`).join('');
+}
+function act(k,a){ if(k==='walk'){S.walk=a==='x'?null:a==='0'?0:Math.max(0,Math.min(TOUR.length-1,S.walk+ +a));S.sel=null;render();if(S.walk!=null){const g=document.querySelector(`g.n[data-id=${TOUR[S.walk][0]}]`);if(g&&g.scrollIntoView)g.scrollIntoView({block:'center',behavior:'smooth'});}return;}
+  if(S.walk!=null&&k==='go'){S.sel=TOUR[S.walk][0];}S.walk=null; if(k==='sel')S.sel=S.sel===a?null:a; if(k==='go')S.sel=a; if(k==='clr')S.sel=null; if(k==='st'){S.st=a;S.sel=null;} render(); }
+document.addEventListener('click',e=>{const t=e.target,n=t.closest('g.n'),bt=t.closest('button[data-v]'),g=t.closest('a[data-go]');
+  if(t.closest('button[data-w]')){if(!t.closest('button[data-w]').disabled)act('walk',t.closest('button[data-w]').dataset.w);} else if(bt)act('st',bt.dataset.v); else if(g){const inP=!!g.closest('#panel'); act('go',g.dataset.go); if(!inP)document.querySelector('.wrap').scrollIntoView({behavior:'smooth'});} else if(t.id==='clr')act('clr'); else if(n)act('sel',n.dataset.id);});
+render();
+</script>
+</body>
+</html>

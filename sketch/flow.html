@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELAY – rollout flow chart</title>
+<style>
+:root{--ink:#1c2330;--mut:#667085;--line:#dfe3ea;--bg:#f6f7f9;--card:#fff;--acc:#f5921b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+header{background:#1c2330;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header b{letter-spacing:.14em}header a{color:#aab2c0;font-size:12px;margin-left:14px}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 50px}
+h1{font-size:17px;margin:0 0 4px}
+h2{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 12px;max-width:820px}
+.key{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;color:var(--mut);font-size:12px;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
+.card.pad{padding:14px}
+.scroll{overflow-x:auto}
+svg.flow{display:block;width:100%;min-width:980px;height:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.t{font-size:12.5px;font-weight:600}
+.s{font-size:11px;fill:var(--mut)}
+.lane{font-size:11px;font-weight:600;fill:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.lbl{font-size:11px;fill:var(--mut)}
+.rec{font-size:12px}
+.num{font-size:10.5px;font-weight:600;fill:#fff}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<header><b>RELAY</b><span><a href="schema.html">Feature schema</a><a href="index.html">CRO rollout sketch</a><a href="map.html">Full amendment map</a></span></header>
+<main>
+<h1>The rollout, as one flow</h1>
+<p class="lead">From the signed casebook version to every site closed. Read top to bottom. The column a step sits in shows who does it.</p>
+<div class="key">
+  <span><svg width="26" height="14"><rect x="1" y="1" width="24" height="12" rx="3" fill="#fff" stroke="#1c2330"/></svg>A step someone does</span>
+  <span><svg width="26" height="16"><polygon points="13,1 25,8 13,15 1,8" fill="#fff" stroke="#f5921b" stroke-width="1.6"/></svg>A check RELAY enforces</span>
+  <span><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="#667085" stroke-dasharray="4 3"/></svg>Goes back</span>
+</div>
+<div class="card scroll"><svg class="flow" id="flow" viewBox="0 0 1110 1250" role="img" aria-label="Flow chart of the amendment rollout across sponsor, CRO and site"></svg></div>
+
+<div class="card pad">
+<h2>What an inspector asks, and where the answer comes from</h2>
+<table>
+<tr><th>Question</th><th>Answered at</th></tr>
+<tr><td>Was any site on the new version before its ethics approval?</td><td>Check 4. The site cannot be moved without the date.</td></tr>
+<tr><td>Was every affected participant re-consented and caught up?</td><td>Step 6 and check 7. The expected list against what was done.</td></tr>
+<tr><td>Who decided the leftovers were acceptable, and why?</td><td>Check 10. Each exception has a decision, a reason and a name.</td></tr>
+<tr><td>What did the CRO see when they signed?</td><td>Step 11. The signature keeps what was on screen.</td></tr>
+</table>
+</div>
+</main>
+<script>
+const SP=130,CR=390,SI=650,RX=812;
+// [number, lane x, y, kind, title lines, sub line, record lines]
+const N=[
+ [1,SP,70,'box',['Signs casebook version 2'],'EDC Studio',['The version, who signed it, when.']],
+ [2,CR,160,'box',['Sends the amendment'],'Site Connect',['Which sites were sent it, and when.']],
+ [3,SI,250,'box',['Gets ethics approval'],'Outside the systems. Takes weeks.',['Nothing yet. This is the long wait.']],
+ [4,CR,340,'gate',['Approval date on','the site’s record?'],'',['The approval date and who entered it.','Without it the site cannot be moved.']],
+ [5,CR,440,'box',['Moves the site to version 2'],'EDC Tools',['Who moved the site, when, to which version.']],
+ [6,SI,530,'box',['Does the catch-up work'],'Re-consent, visits, queries, signatures',['The expected work, listed per participant','the moment the site moves.']],
+ [7,SI,620,'gate',['Every expected','item done?'],'',['Each item as it is done, with its evidence.','Reminders sent.']],
+ [0,CR,620,'box',['Sends a reminder'],'',null],
+ [8,SI,710,'box',['Acknowledges the change'],'Site Connect',['Who acknowledged, and when.']],
+ [9,CR,800,'box',['Reviews the site'],'Exceptions first',['Expected against done, exceptions on top.']],
+ [10,CR,890,'gate',['Any exception','not yet decided?'],'',['Each exception: what it was, the decision,','the typed reason, who decided.']],
+ [0,SI,890,'box',['Fixes what was sent back'],'Acknowledgement is cleared',null],
+ [11,CR,990,'box',['Signs off the site'],'',['The signature, and exactly what was','on screen when it was given.']],
+ [12,CR,1100,'gate',['Every site','closed?'],'',['Open sites at a glance, for CRO and sponsor.']],
+ [13,CR,1200,'box',['Files the evidence'],'eTMF',['One page per site, in date order,','ready for an inspector.']],
+ [0,SP,1200,'box',['Sees the same record'],'',null]
+];
+// [points, label, label x, label y, dashed]
+const E=[
+ [[[230,70],[390,70],[390,134]]],
+ [[[490,160],[650,160],[650,224]]],
+ [[[550,250],[390,250],[390,300]]],
+ [[[498,340],[650,340],[650,276]],'No: wait',574,333,1],
+ [[[390,380],[390,414]],'Yes',398,401],
+ [[[490,440],[650,440],[650,504]]],
+ [[[650,556],[650,580]]],
+ [[[542,620],[490,620]],'No',516,613],
+ [[[390,594],[390,530],[550,530]],'',0,0,1],
+ [[[650,660],[650,684]],'Yes',658,676],
+ [[[550,710],[390,710],[390,774]]],
+ [[[390,826],[390,850]]],
+ [[[498,890],[550,890]],'Sent back',502,858],
+ [[[750,890],[763,890],[763,530],[750,530]],'',0,0,1],
+ [[[390,930],[390,964]],'None left',398,951],
+ [[[390,1016],[390,1060]]],
+ [[[390,1140],[390,1174]],'Yes',398,1161],
+ [[[290,1200],[230,1200]]]
+];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#667085"/></marker></defs>';
+// lanes
+[['Sponsor',0,260],['CRO',260,260],['Site',520,260],['What RELAY records',780,330]].forEach(([n,x,w],i)=>{
+  h+=`<rect x="${x}" y="0" width="${w}" height="1250" fill="${i===3?'#f6f7f9':'#fff'}"/>`;
+  h+=`<rect x="${x}" y="0" width="${w}" height="38" fill="#f6f7f9"/>`;
+  if(i)h+=`<line x1="${x}" y1="0" x2="${x}" y2="1250" stroke="#dfe3ea"/>`;
+  h+=`<text class="lane" x="${x+14}" y="24">${n}</text>`;
+});
+h+='<line x1="0" y1="38" x2="1110" y2="38" stroke="#dfe3ea"/>';
+// per-site frame
+h+='<rect x="268" y="118" width="506" height="918" rx="6" fill="none" stroke="#aab2c0" stroke-dasharray="2 4"/>';
+h+='<text class="lbl" x="536" y="112">For every site, each on its own clock</text>';
+// edges
+E.forEach(([p,l,lx,ly,d])=>{
+  h+=`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="#667085" stroke-width="1.2"${d?' stroke-dasharray="5 4"':''} marker-end="url(#ah)"/>`;
+  if(l)h+=`<text class="lbl" x="${lx}" y="${ly}"${lx===574||lx===516?' text-anchor="middle"':''}>${l}</text>`;
+});
+h+='<text class="lbl" x="506" y="1104">No: the amendment stays open</text>';
+// nodes
+N.forEach(([n,x,y,k,t,s,r])=>{
+  if(k==='gate'){
+    h+=`<polygon points="${x},${y-40} ${x+108},${y} ${x},${y+40} ${x-108},${y}" fill="#fff" stroke="#f5921b" stroke-width="1.6"/>`;
+    t.forEach((l,i)=>h+=`<text class="t" x="${x}" y="${y-3+i*15}" text-anchor="middle">${esc(l)}</text>`);
+  }else{
+    h+=`<rect x="${x-100}" y="${y-26}" width="200" height="52" rx="5" fill="#fff" stroke="#1c2330"${n?'':' stroke-opacity=".45"'}/>`;
+    h+=`<text class="t" x="${x}" y="${s?y-3:y+4}" text-anchor="middle">${esc(t[0])}</text>`;
+    if(s)h+=`<text class="s" x="${x}" y="${y+13}" text-anchor="middle">${esc(s)}</text>`;
+  }
+  if(n){
+    const bx=k==='gate'?x-70:x-100,by=k==='gate'?y-28:y-26;
+    h+=`<circle cx="${bx}" cy="${by}" r="9" fill="#1c2330"/><text class="num" x="${bx}" y="${by+3.5}" text-anchor="middle">${n}</text>`;
+  }
+  if(r){
+    h+=`<circle cx="${RX}" cy="${y-(r.length>1?9:1)}" r="9" fill="#1c2330"/><text class="num" x="${RX}" y="${y-(r.length>1?9:1)+3.5}" text-anchor="middle">${n}</text>`;
+    r.forEach((l,i)=>h+=`<text class="rec" x="${RX+17}" y="${y+(r.length>1?-5:3)+i*16}">${esc(l)}</text>`);
+  }
+});
+document.getElementById('flow').innerHTML=h;
+</script>
+</body>
+</html>

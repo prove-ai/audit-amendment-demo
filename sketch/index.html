@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELAY – CRO rollout sketch</title>
+<style>
+:root{--ink:#1c2330;--mut:#667085;--line:#dfe3ea;--bg:#f6f7f9;--card:#fff;--acc:#f5921b;--sel:#fff7ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+header{background:#1c2330;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:baseline}
+header b{letter-spacing:.14em}header span{color:#aab2c0;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+h2{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+h3{font-size:13px;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);margin-bottom:14px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.pipe div{padding:10px 12px;border-right:1px solid var(--line);color:var(--mut)}
+.pipe div:last-child{border-right:0}
+.pipe small{display:block;font-size:11px}.pipe b{display:block;font-weight:600}
+.pipe .done{color:var(--ink)}
+.pipe .now{background:var(--sel);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.pipe{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}tr.row.sel{background:var(--sel)}
+button{font:inherit;padding:5px 10px;border:1px solid #1c2330;background:#1c2330;color:#fff;border-radius:4px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.empty{color:#a0a7b4}
+.note{color:var(--mut);font-size:12px;margin:6px 0 0}
+.log{margin:0;padding:0;list-style:none}
+.log li{padding:6px 0;border-bottom:1px solid var(--line)}.log li:last-child{border:0}
+.who{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-right:6px;color:var(--mut)}
+.start{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.start p{margin:2px 0 0;color:var(--mut)}
+.exc{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:4px;padding:10px;margin-bottom:8px}
+.exc .ev{color:var(--mut);margin:4px 0 8px}
+.exc .act{display:flex;gap:6px;flex-wrap:wrap}.exc input{flex:1;min-width:140px}
+.line{padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.line u{text-underline-offset:2px}
+.evd{background:var(--bg);padding:8px 10px;border-radius:4px;margin:6px 0;color:var(--mut)}
+.evd div{padding:2px 0}
+.signrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><b>RELAY</b><span>CRO rollout sketch · simulated data · resets on reload · <a href="schema.html" style="color:#aab2c0">Feature schema</a> · <a href="flow.html" style="color:#aab2c0">Flow chart</a> · <a href="map.html" style="color:#aab2c0">Full amendment map</a></span></header>
+<main id="app"></main>
+<script>
+const TODAY='2026-11-23', ME='Dana Okafor (CRO study manager)';
+const AMD={id:'AMD-01',protocol:'Ver. 1.1',casebook:2,signedBy:'Sponsor data manager',signedOn:'2026-11-20'};
+const STAGES=[['Version arrives','Sponsor signed it'],['Ethics approval','Per site'],['Deploy','Move the site to version 2'],['Site catch-up','Site works its list'],['Site acknowledges','Site manager signs'],['CRO sign-off','You review and close']];
+const LABEL=['Not started','Waiting for ethics approval','Ready to deploy','Site catching up','Waiting for site to acknowledge','Ready for your review','Closed'];
+const TYPES=['Re-consent','Open visit on new forms','New queries','Re-signature'];
+const S={started:false,sel:null,open:{},log:[],sites:[
+  {id:'CN-101',inTrial:3},{id:'CN-104',inTrial:1},{id:'CN-109',inTrial:0},{id:'CN-112',inTrial:5}
+].map(s=>({...s,casebook:1,ethicsOn:null,deployedOn:null,deployedBy:null,ackOn:null,ackBy:null,signedOn:null,signedBy:null,signedOver:null,items:[],exc:[]}))};
+
+const site=id=>S.sites.find(s=>s.id===id);
+const pending=s=>s.items.filter(i=>!i.done).length+s.exc.filter(e=>e.state==='returned').length;
+const openExc=s=>s.exc.filter(e=>e.state==='open');
+const stage=s=>!S.started?0:!s.ethicsOn?1:!s.deployedOn?2:pending(s)?3:!s.ackOn?4:!s.signedOn?5:6;
+const fmt=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'<span class="empty">empty</span>';
+const E='<span class="empty">empty</span>';
+const log=(who,kind,text)=>S.log.unshift({who,kind,text});
+const pid=(s,n)=>`${s.id.slice(3)}-00${n}`;
+
+function makeItems(s){
+  for(let n=1;n<=s.inTrial;n++){
+    const p=pid(s,n), add=(type,by,ev)=>s.items.push({p,type,by,ev,done:false,on:null});
+    add(0,'Site coordinator','Consent form version 2 signed by the participant; recorded in the consent log');
+    if(n%2)add(1,'Site coordinator','Visit in progress completed on the version 2 forms; 2 new fields entered');
+    if(n===1||n%3===0)add(2,'Site coordinator','Query on the new PK sample window answered; value corrected with reason');
+    add(3,'Investigator','Changed forms re-signed; signature bound to the current data');
+  }
+}
+const A={
+  start(){S.started=true;S.sel=S.sites[0].id;log(ME,'person',`Opened ${AMD.id}: casebook version ${AMD.casebook}, ${S.sites.length} sites to move`)},
+  pick(id){S.sel=id},
+  toggle(k){S.open[k]=!S.open[k]},
+  ethics(id){const d=document.getElementById('d'+id).value;if(!d)return;site(id).ethicsOn=d;S.sel=id;log(ME,'person',`${id}: recorded ethics approval dated ${fmt(d)}`)},
+  deploy(id){const s=site(id);s.deployedOn=TODAY;s.deployedBy=ME;s.casebook=AMD.casebook;S.sel=id;makeItems(s);
+    log(ME,'person',`${id}: deployed casebook version ${AMD.casebook}`);
+    log('RELAY','rule',`${id}: catch-up list made from the change: ${s.items.length} item${s.items.length===1?'':'s'} for ${s.inTrial} participant${s.inTrial===1?'':'s'} in the trial`)},
+  remind(id){S.sel=id;log(ME,'person',`${id}: reminder sent to the site, ${pending(site(id))} item(s) outstanding`)},
+  work(id){const s=site(id);S.sel=id;const first=!s.exc.length;
+    s.items.forEach(i=>{if(!i.done){i.done=true;i.on=TODAY}});
+    s.exc.forEach(e=>{if(e.state==='returned'){e.state='fixed';log('Site coordinator, '+id,'person',`${id}: ${e.fix} (simulated)`)}});
+    log('Site staff, '+id,'person',`${id}: catch-up list completed (simulated)`);
+    if(first&&id==='CN-101'){
+      s.exc.push({id:'X1',state:'open',text:`Participant ${pid(s,2)}: a new PK sample was taken before re-consent was recorded.`,ev:'PK sample form saved 09:10; consent log entry 14:30, same day.',fix:'note to file added explaining the order; consent time checked against the paper form'});
+      s.exc.push({id:'X2',state:'open',text:`Participant ${pid(s,1)}: a query was closed with no change to the data.`,ev:'Query on PK sample window; site answered "confirmed correct"; value unchanged.',fix:'query re-answered with the source value attached'});
+      log('RELAY','rule',`${id}: 2 exceptions found when checking the completed list`)}},
+  ack(id){const s=site(id);s.ackOn=TODAY;s.ackBy='Site manager, '+id;S.sel=id;log(s.ackBy,'person',`${id}: acknowledged version ${AMD.casebook} (simulated)`)},
+  accept(id,x){const s=site(id),e=s.exc.find(e=>e.id===x),r=document.getElementById('r'+x).value.trim();if(!r)return;
+    e.state='accepted';e.reason=r;log(ME,'person',`${id}: accepted exception "${e.text}" Reason: ${r}`)},
+  back(id,x){const s=site(id),e=s.exc.find(e=>e.id===x);e.state='returned';s.ackOn=null;s.ackBy=null;
+    log(ME,'person',`${id}: sent back to the site: "${e.text}"`)},
+  sign(id){const s=site(id);if(openExc(s).length)return;s.signedOn=TODAY;s.signedBy=ME;
+    const acc=s.exc.filter(e=>e.state==='accepted').length,fx=s.exc.filter(e=>e.state==='fixed').length;
+    s.signedOver=`${s.items.length} items done, ${acc} exception${acc===1?'':'s'} accepted, ${fx} fixed by the site`;
+    log(ME,'person',`${id}: signed off. Shown at signing: ${s.signedOver}`);
+    if(S.sites.every(x=>x.signedOn))log('RELAY','rule',`${AMD.id}: all sites signed off; rollout closed`)}
+};
+function act(name,...a){A[name](...a);render()}
+const B=(fn,id,label,cls='')=>`<button class="${cls}" onclick="event.stopPropagation();act('${fn}','${id}')">${label}</button>`;
+
+function next(s){
+  const st=stage(s);
+  if(st===1)return `<input type="date" id="d${s.id}" value="${TODAY}" max="${TODAY}" onclick="event.stopPropagation()"> ${B('ethics',s.id,'Record approval')}`;
+  if(st===2)return B('deploy',s.id,'Deploy version '+AMD.casebook);
+  if(st===3)return B('remind',s.id,'Send reminder')+' '+B('work',s.id,'Site does the work (simulated)','ghost');
+  if(st===4)return B('ack',s.id,'Acknowledge as site (simulated)','ghost');
+  if(st===5)return B('pick',s.id,'Review and sign');
+  return '<span class="empty">Nothing to do</span>';
+}
+function statusText(s){const st=stage(s);
+  if(st===3)return `${LABEL[3]}<br><span class="empty">${s.items.length-s.items.filter(i=>!i.done).length} of ${s.items.length} done${s.exc.some(e=>e.state==='returned')?', 1 sent back':''}</span>`;
+  if(st===5&&openExc(s).length)return `${LABEL[5]}<br><span class="empty">${openExc(s).length} exception${openExc(s).length===1?'':'s'}</span>`;
+  return LABEL[st]}
+
+function catchup(s){
+  const st=stage(s); if(st<3)return '';
+  if(!s.items.length&&!s.exc.length&&st<5)return '';
+  let h=`<div class="card"><h2>${st>=5?'Review':'Site catch-up'} · ${s.id}</h2>`;
+  const ox=openExc(s), other=s.exc.filter(e=>e.state!=='open');
+  if(st===5){
+    h+=ox.length?`<h3 style="margin-top:0">Exceptions to decide (${ox.length})</h3>`+ox.map(e=>`<div class="exc"><b>${e.text}</b><div class="ev">${e.ev}</div>
+      <div class="act"><input id="r${e.id}" placeholder="Reason for accepting (required)"><button onclick="act('accept','${s.id}','${e.id}')">Accept</button><button class="ghost" onclick="act('back','${s.id}','${e.id}')">Send back to site</button></div></div>`).join('')
+      :`<p style="margin:0 0 4px"><b>No exceptions to decide.</b> Everything expected was done.</p>`;
+  }
+  if(other.length)h+=`<h3>Exceptions already handled</h3>`+other.map(e=>`<div class="line" style="cursor:default"><span>${e.text}</span><span class="empty">${e.state==='accepted'?'Accepted: '+e.reason:e.state==='fixed'?'Fixed by site':'With the site'}</span></div>`).join('');
+  if(s.items.length){
+    h+=`<h3>Expected and done</h3>`+TYPES.map((t,i)=>{const it=s.items.filter(x=>x.type===i);if(!it.length)return '';const k=s.id+i,d=it.filter(x=>x.done).length;
+      return `<div class="line" onclick="act('toggle','${k}')"><u>${t}</u><span>${d} of ${it.length}</span></div>`+(S.open[k]?`<div class="evd">${it.map(x=>`<div><b>${x.p}</b> · ${x.done?`${x.by}, ${fmt(x.on)}. ${x.ev}.`:'Not done yet'}</div>`).join('')}</div>`:'')}).join('');
+  }else h+=`<p class="note">No participants in the trial at this site, so there was nothing to catch up.</p>`;
+  if(st===5)h+=`<div class="signrow"><span class="note" style="margin:0">${ox.length?'Decide every exception before signing.':'Your signature records what is shown here.'}</span><button ${ox.length?'disabled':''} onclick="act('sign','${s.id}')">Sign off ${s.id}</button></div>`;
+  return h+'</div>';
+}
+
+function render(){
+  const sel=S.sel&&site(S.sel), cur=sel?stage(sel):0, left=S.sites.filter(s=>!s.signedOn).length;
+  let h=`<div class="pipe">${STAGES.map((g,i)=>`<div class="${i<cur?'done':''} ${i===cur?'now':''}"><small>${i+1}</small><b>${g[0]}</b><small>${g[1]}</small></div>`).join('')}</div>`;
+  if(!S.started){
+    h+=`<div class="card start"><div><b>Casebook version ${AMD.casebook} is ready to roll out</b>
+      <p>Protocol ${AMD.protocol} · signed by the ${AMD.signedBy.toLowerCase()} on ${fmt(AMD.signedOn)} · ${S.sites.length} sites on version 1</p></div>
+      <button onclick="act('start')">Start rollout</button></div>
+      <p class="note">This is the CRO's starting point: a signed version arrives. Nothing before this is the CRO's job.</p>`;
+  }else{
+    h+=`<div class="cols"><div><div class="card"><h2>Sites · ${left?left+' of '+S.sites.length+' still to close':'all signed off, rollout closed'}</h2>
+      <table><tr><th>Site</th><th>Casebook</th><th>Status</th><th>Next action</th></tr>
+      ${S.sites.map(s=>`<tr class="row ${s.id===S.sel?'sel':''}" onclick="act('pick','${s.id}')"><td><b>${s.id}</b><br><span class="empty">${s.inTrial} in trial</span></td><td>Version ${s.casebook}</td><td>${statusText(s)}</td><td>${next(s)}</td></tr>`).join('')}
+      </table></div>
+      <div class="card"><h2>Audit trail</h2><ul class="log">${S.log.map(e=>`<li><span class="who">${e.kind==='rule'?'Fixed rule':'Person'}</span><b>${e.who}</b><br>${e.text}</li>`).join('')}</ul></div></div>
+      <div>${catchup(sel)}<div class="card"><h2>Rollout record · ${sel.id}</h2><dl class="kv">
+        <dt>Amendment</dt><dd>${AMD.id} · Protocol ${AMD.protocol}</dd>
+        <dt>Casebook version</dt><dd>${sel.casebook}</dd>
+        <dt>Ethics approved on</dt><dd>${fmt(sel.ethicsOn)}</dd>
+        <dt>Deployed</dt><dd>${sel.deployedOn?fmt(sel.deployedOn)+' · '+sel.deployedBy:E}</dd>
+        <dt>Catch-up</dt><dd>${sel.deployedOn?`${sel.items.filter(i=>i.done).length} of ${sel.items.length} items`:E}</dd>
+        <dt>Site acknowledged</dt><dd>${sel.ackOn?fmt(sel.ackOn)+' · '+sel.ackBy:E}</dd>
+        <dt>CRO signed off</dt><dd>${sel.signedOn?fmt(sel.signedOn)+' · '+sel.signedBy:E}</dd>
+        <dt>Shown at signing</dt><dd>${sel.signedOver||E}</dd>
+        <dt>Status</dt><dd><b>${LABEL[stage(sel)]}</b></dd></dl>
+        <p class="note">One record per site per amendment. The status is not stored; it is read from which fields are filled.</p></div></div></div>`;
+  }
+  document.getElementById('app').innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
